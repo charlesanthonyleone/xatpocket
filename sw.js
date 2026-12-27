@@ -1,7 +1,7 @@
-const CACHE = "xatpocket-shell-v2";
+const CACHE = "xatpocket-shell-v3";
 const BASE = new URL("./", self.location.href);
 const ASSETS = [
-  "./", "./index.html", "./styles.css", "./app.js", "./parser.js", "./cosmic.svg", "./manifest.json",
+  "./", "./index.html", "./styles.css", "./app.js", "./parser.js", "./manifest.json",
   "./icons/apple-touch-icon.png", "./icons/icon-192.png",
   "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/favicon-32.png"
 ].map(path => new URL(path, BASE).href);

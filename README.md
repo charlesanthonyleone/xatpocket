@@ -1,7 +1,7 @@
 # XatPocket
 
-Full-screen mobile xat app concept with a simulated interactive prototype and official live xat embeds.
+Full-screen live xat chat on your phone, using official xat embeds.
 
 Live app: https://charlesanthonyleone.github.io/xatpocket/
 
-Concept mobile UI prototype + official xat embed viewer. Not affiliated with xat.com; logins happen only on xat.com.
+XatPocket is an independent companion for xat.com and is not affiliated with xat.com.

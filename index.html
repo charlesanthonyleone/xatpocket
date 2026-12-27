@@ -1,128 +1,71 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="cosmic">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#090d16">
-<meta name="description" content="XatPocket — a mobile xat app concept and official xat embed viewer.">
-<meta name="xatpocket-version" content="2">
+<meta name="description" content="XatPocket — full-screen live xat chat on your phone.">
+<meta name="xatpocket-version" content="3">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="XatPocket">
 <meta name="color-scheme" content="dark">
-<title>XatPocket — Mobile Chat</title>
+<title>XatPocket — Live Chat</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
-<link rel="stylesheet" href="./styles.css?v=2">
-<script src="./parser.js?v=2" defer></script>
-<script src="./app.js?v=2" defer></script>
+<link rel="stylesheet" href="./styles.css?v=3">
+<script src="./parser.js?v=3" defer></script>
+<script src="./app.js?v=3" defer></script>
 </head>
 <body>
-<div class="wallpaper" aria-hidden="true"></div>
-<div id="app" class="app">
- <header class="topbar">
-  <button id="room-button" class="room-button" type="button" aria-label="Switch room" aria-haspopup="dialog">
-   <span id="room-avatar" class="room-avatar"></span>
-   <span class="room-text"><strong id="room-name">Lobby</strong><span><i class="live-dot"></i><span id="online-count">42 online</span></span></span>
-  </button>
-  <div class="mode-pill" role="group" aria-label="Chat mode">
-   <button type="button" data-mode="prototype" aria-pressed="true">Prototype</button>
-   <button type="button" data-mode="live" aria-pressed="false">Live Embed</button>
-  </div>
-  <a id="direct-link" class="direct-link" href="https://xat.com/Lobby" target="_blank" rel="noopener noreferrer" aria-label="Open Direct on xat.com" title="Open Direct on xat.com" hidden data-icon="external"></a>
-  <button id="users-button" class="users-button" type="button" aria-label="Open users drawer" aria-controls="users-drawer"><span data-icon="users"></span><b id="users-count">42</b></button>
- </header>
-
- <div id="pc-tabs" class="pc-tabs" hidden></div>
-
- <main class="stage">
-  <section id="prototype" class="prototype" aria-label="Prototype chat">
-   <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
-   <div id="typing" class="typing" hidden><span></span><span></span><span></span><em id="typing-name"></em></div>
-   <div class="composer-wrap">
-    <form id="composer" class="composer">
-     <button id="smiley-button" class="smiley-button" type="button" aria-label="Open smilies and powers" aria-expanded="false" aria-controls="smiley-tray"></button>
-     <div class="input-pill">
-      <input id="message-input" type="text" placeholder="Message Lobby..." aria-label="Message" maxlength="500" autocomplete="off" enterkeyhint="send">
-      <button id="profile-button" class="profile-mini" type="button" aria-label="Customize your nickname and pawn"></button>
-     </div>
-     <button id="send-button" class="send-button" type="submit" aria-label="Send message" data-icon="send"></button>
-    </form>
-    <section id="smiley-tray" class="smiley-tray" aria-label="xat Smilies and Powers" hidden>
-     <div class="tray-head"><div id="smiley-categories" class="smiley-categories" role="tablist" aria-label="Smiley categories"></div><button type="button" class="icon-btn" data-action="close-tray" aria-label="Close smilies" data-icon="close"></button></div>
-     <div id="smiley-content" class="smiley-content"></div>
-    </section>
-   </div>
-  </section>
-  <section id="live" class="live" aria-label="Live official xat chat" hidden></section>
- </main>
-
- <button id="edge-tab" class="edge-tab" type="button" aria-label="Open xat side panel" aria-controls="side-panel" aria-expanded="false" data-icon="right"></button>
-</div>
-
-<div id="backdrop" class="backdrop" hidden></div>
-
-<aside id="users-drawer" class="drawer users-drawer" role="dialog" aria-modal="true" aria-label="Users" aria-hidden="true" inert>
+<main id="app">
+ <div id="stage" aria-label="Live xat chat"></div>
+ <button id="edge" type="button" aria-label="Open room menu" aria-controls="drawer" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+ </button>
+</main>
+<div id="backdrop" hidden></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="XatPocket menu" aria-hidden="true" inert>
  <div class="drawer-head">
-  <div><h2>People</h2><p id="users-room">Lobby · Prototype community</p></div>
-  <button class="icon-btn round" type="button" data-action="close-drawers" aria-label="Close users drawer" data-icon="close"></button>
+  <div class="brand"><img src="./icons/icon-192.png" width="34" height="34" alt=""><div><h1>XatPocket</h1><p id="current-room">Lobby</p></div></div>
+  <button id="close" class="icon-button" type="button" aria-label="Close room menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  </div>
- <div class="segmented" role="tablist" aria-label="User lists">
-  <button type="button" role="tab" data-user-tab="visitors" aria-selected="true" id="visitors-tab">Visitors (42)</button>
-  <button type="button" role="tab" data-user-tab="friends" aria-selected="false" id="friends-tab">Friends (8)</button>
- </div>
- <label class="user-search"><span data-icon="search"></span><input id="user-search" type="search" placeholder="Search people" aria-label="Search people" autocomplete="off"></label>
- <div id="user-list" class="user-list"></div>
-</aside>
-
-<aside id="side-panel" class="drawer side-panel" role="dialog" aria-modal="true" aria-label="xat side panel" aria-hidden="true" inert>
- <div class="drawer-head side-head">
-  <div class="side-brand"><img src="./icons/icon-192.png" alt="" width="36" height="36"><div><h2>XatPocket</h2><p>Your chat universe</p></div></div>
-  <button class="icon-btn round" type="button" data-action="close-drawers" aria-label="Close side panel" data-icon="close"></button>
- </div>
- <div class="side-scroll">
-  <section class="side-section">
-   <div class="side-title"><h3>My Rooms</h3><button type="button" class="add-link" data-action="add-room">+ Add Any xat Room</button></div>
-   <div id="side-rooms" class="side-rooms"></div>
+ <div class="drawer-body">
+  <section>
+   <form id="jump-form">
+    <label for="jump" class="section-title">Jump to a chat</label>
+    <div class="jump-row"><input id="jump" type="text" placeholder="Room name, link, or embed code" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required><button class="primary" type="submit">Go</button></div>
+    <p id="jump-error" role="alert"></p>
+   </form>
+   <div class="current-actions"><span id="current-detail"></span><button id="pin-current" type="button">Pin current chat</button></div>
   </section>
-  <section class="side-section">
-   <div class="side-title"><h3>xat Radio</h3><span class="muted small">Demo audio</span></div>
-   <div class="radio" id="radio">
-    <div class="radio-art" data-icon="radio"></div>
-    <div class="radio-info"><strong>Saturn Nights</strong><span id="radio-status">Ambient lounge · Paused</span></div>
-    <div class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <button id="radio-toggle" type="button" class="radio-toggle" aria-label="Play radio" aria-pressed="false"></button>
+  <section>
+   <div class="section-line"><h2>Pinned Rooms</h2><button id="edit-rooms" type="button" aria-pressed="false">Edit</button></div>
+   <div id="rooms"></div>
+  </section>
+  <section>
+   <h2>View</h2>
+   <div class="segmented" role="group" aria-label="Chat display size">
+    <button type="button" data-view="fit" aria-pressed="true">Fit Screen</button>
+    <button type="button" data-view="native" aria-pressed="false">1:1 Native</button>
+   </div>
+   <div class="view-actions">
+    <button id="reload" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Reload Chat</button>
+    <a id="direct" href="https://xat.com/Lobby" target="_blank" rel="noopener noreferrer">Open on xat.com<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
    </div>
   </section>
-  <section class="side-section">
-   <div class="side-title"><h3>Room Background</h3></div>
-   <div class="themes" id="themes"></div>
+  <section class="install">
+   <h2>Install on iPhone</h2>
+   <p>In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>
+   <button id="install" type="button" hidden>Install XatPocket</button>
   </section>
-  <section class="side-section">
-   <div class="side-title"><h3>Quick Tools</h3></div>
-   <div class="quick-tools">
-    <button type="button" data-action="dual"><span class="tool-ico pink">✦</span>DualSticker</button>
-    <button type="button" data-action="converter"><span class="tool-ico gold">⇄</span>xats / Days</button>
-    <button type="button" data-action="embed"><span class="tool-ico cyan">&lt;/&gt;</span>Embed Code</button>
-    <a href="https://xat.com/login" target="_blank" rel="noopener noreferrer"><span class="tool-ico blue" data-icon="shield"></span>Sign in on xat.com</a>
-   </div>
-  </section>
-  <section class="side-section bottom-section">
-   <button type="button" class="install-button" data-action="install"><span data-icon="download"></span>Install as iPhone App</button>
-   <p class="notice">Concept mobile UI prototype + official xat embed viewer. Not affiliated with xat.com; logins happen only on xat.com.</p>
-  </section>
+  <footer>XatPocket is an independent companion for xat.com and is not affiliated with xat.com. All chats are official xat embeds.</footer>
  </div>
 </aside>
-
-<dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
- <div class="sheet-grabber" aria-hidden="true"></div>
- <button class="sheet-close icon-btn round" type="button" data-action="close-sheet" aria-label="Close" data-icon="close"></button>
- <div id="sheet-content"></div>
-</dialog>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<noscript><p style="padding:24px;color:white">XatPocket requires JavaScript. Visit <a href="https://xat.com/">xat.com</a> to chat.</p></noscript>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="noscript">Enable JavaScript to use XatPocket, or <a href="https://xat.com/Lobby">open xat.com</a>.</p></noscript>
 </body>
 </html>
