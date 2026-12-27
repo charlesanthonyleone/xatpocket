@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="description" content="XatPocket is an independent mobile companion for saving xat rooms, opening official xat chats, and using handy chat tools.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="XatPocket">
+<meta name="color-scheme" content="dark">
+<title>XatPocket — Your xat rooms, in your pocket</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app" id="app">
+<header class="app-header">
+  <div class="brand"><img src="./icons/icon-192.png" width="44" height="44" alt=""><div><strong>XatPocket</strong><span>Independent xat companion</span></div></div>
+  <a class="header-link" href="https://xat.com/login" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Sign in on xat.com</span></a>
+</header>
+<div id="offline" class="offline" role="status" hidden>You're offline. Saved rooms and tools are still available; live chats need an internet connection.</div>
+<main id="main">
+
+<section id="view-rooms" class="view" aria-labelledby="rooms-title">
+ <div class="page">
+  <aside id="install-banner" class="install-banner" aria-label="Install XatPocket">
+   <div class="install-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg></div>
+   <div class="install-copy"><strong>Install on iPhone / Android</strong><div id="install-text"></div></div>
+   <button id="install-action" class="btn small primary" type="button" hidden>Install</button>
+   <button id="dismiss-install" class="icon-btn" type="button" aria-label="Dismiss install banner"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </aside>
+
+  <div class="page-heading">
+   <div><p class="eyebrow">Your chat collection</p><h1 id="rooms-title">Your Rooms</h1><p class="lead">Every conversation, one tap away.</p></div>
+   <button class="btn primary add-main" type="button" data-add><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Room</button>
+  </div>
+
+  <section class="own-card" aria-labelledby="own-title">
+   <div class="own-content"><span class="tag gold">Make it yours</span><h2 id="own-title">Bring your own chat</h2><p>Pin your xat room here and jump straight into the conversation whenever you like.</p><button class="btn gold-btn" type="button" data-add data-own><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-3 1-4 4v4l-2 2-4-5-5-4 2-2h4l4-4 1-3zM9 15l-6 6"/></svg> Pin My Chat</button></div>
+   <img class="own-art" src="./icons/icon-512.png" alt="" width="180" height="180">
+  </section>
+
+  <section class="section" aria-labelledby="saved-title">
+   <div class="section-heading"><h2 id="saved-title">Saved Rooms <span id="room-count" class="count">3</span></h2><span class="saved-note">Saved on this device</span></div>
+   <div class="filters">
+    <div class="search"><label class="sr-only" for="search">Search saved rooms</label><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="search" type="search" placeholder="Search rooms by name or ID" autocomplete="off"></div>
+    <div id="category-filters" class="chips" role="group" aria-label="Filter rooms by category"></div>
+   </div>
+   <div id="room-list" class="room-grid"></div>
+  </section>
+
+  <section class="section" aria-labelledby="manage-title">
+   <div class="section-heading"><h2 id="manage-title">Manage Your Collection</h2></div>
+   <div class="card manage">
+    <div><h3>Back up or move your rooms</h3><p>Copy your rooms to another device with a backup code. No account needed.</p></div>
+    <div class="button-row"><button class="btn secondary" id="export-btn" type="button">Export Backup</button><button class="btn secondary" id="import-btn" type="button">Import Backup</button></div>
+    <div class="manage-bottom"><span>Want the original starter rooms back?</span><button class="text-btn" id="reset-btn" type="button">Reset Defaults</button></div>
+   </div>
+  </section>
+  <footer class="footer"><img src="./icons/icon-192.png" width="32" height="32" alt=""><p>XatPocket is an independent community companion for xat.com. Not affiliated with or endorsed by xat.com. All logins happen directly on xat.com.</p></footer>
+ </div>
+</section>
+
+<section id="view-chat" class="view chat-view" aria-labelledby="chat-title" hidden>
+ <div class="chat-toolbar">
+  <div class="chat-top">
+   <div class="chat-identity"><h1 id="chat-title">Chat</h1><span id="chat-meta">Official xat chat</span></div>
+   <div class="chat-actions">
+    <a id="chat-direct" class="btn secondary small" href="https://xat.com/" target="_blank" rel="noopener noreferrer">Open Direct on xat.com <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+    <button id="login-toggle" class="btn secondary small" type="button" aria-expanded="false" aria-controls="login-helper">Login Help</button>
+   </div>
+  </div>
+  <div id="switcher" class="switcher" role="group" aria-label="Quick room switcher"></div>
+  <div id="login-helper" class="login-helper" hidden>
+   <p><strong>Showing up as a guest?</strong> iOS Safari sometimes blocks cross-site login cookies inside embedded chats. Sign in on xat.com, then tap <strong>Allow</strong> if xat asks for cookie access. For full account, moderation, or trading controls, use <strong>Open Direct on xat.com</strong>.</p>
+   <div class="button-row"><a class="btn primary small" href="https://xat.com/login" target="_blank" rel="noopener noreferrer">Sign in on xat.com <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a><button class="btn secondary small" id="reload-chat" type="button">Reload Chat</button></div>
+  </div>
+ </div>
+ <div id="chat-empty" class="chat-empty">
+  <div class="empty-panel">
+   <img src="./icons/icon-192.png" alt="" width="88" height="88">
+   <h2>Jump into a chat</h2>
+   <p>Choose a saved room above, or enter any xat room name, link, or embed code to visit without saving it.</p>
+   <form id="quick-form" class="quick-form">
+    <label for="quick-input">Room name, link, or embed code</label>
+    <div class="quick-row"><input id="quick-input" type="text" placeholder="e.g. Lobby or https://xat.com/MyRoom" autocomplete="off" autocapitalize="none" spellcheck="false" required><button class="btn primary" type="submit">Open Chat</button></div>
+    <p id="quick-error" class="error" role="alert"></p>
+   </form>
+   <button class="btn secondary" type="button" data-tab-go="rooms">Browse Saved Rooms</button>
+   <button class="text-btn" type="button" id="quick-cancel" hidden>Return to current chat</button>
+  </div>
+ </div>
+ <div id="chat-stage" class="chat-stage" hidden></div>
+</section>
+
+<section id="view-tools" class="view" aria-labelledby="tools-title" hidden>
+ <div class="page">
+  <div class="page-heading"><div><p class="eyebrow">Handy extras</p><h1 id="tools-title">Chat Tools</h1><p class="lead">Convert, embed, and make your chats your own.</p></div></div>
+  <div class="tools-grid">
+  <section class="card tool-card" aria-labelledby="converter-title">
+   <div class="tool-heading"><span class="tool-icon gold-icon">⇄</span><div><h2 id="converter-title">Currency Converter</h2><p>Convert between xats, days, and USD.</p></div></div>
+   <p class="hint">Enter a value in any field. The other two update instantly.</p>
+   <div class="convert-fields">
+    <div class="field"><label for="conv-xats">xats</label><input id="conv-xats" type="number" inputmode="decimal" min="0" step="any" value="1350"></div>
+    <div class="field"><label for="conv-days">Days</label><input id="conv-days" type="number" inputmode="decimal" min="0" step="any" value="100"></div>
+    <div class="field"><label for="conv-usd">USD ($)</label><input id="conv-usd" type="number" inputmode="decimal" min="0" step="any"></div>
+   </div>
+   <div class="rate-block">
+    <div class="rate-row"><label for="day-rate">xats per day</label><input id="day-rate" class="rate-input" type="number" inputmode="decimal" min="0.01" max="1000" step="any" value="13.5"></div>
+    <label class="sr-only" for="day-slider">Adjust xats per day</label>
+    <input id="day-slider" type="range" min="10" max="20" step="0.1" value="13.5">
+    <div class="button-row"><button class="btn secondary small" type="button" data-rate="13.5">13.5 — xat store rate</button><button class="btn secondary small" type="button" data-rate="14">14 — rounded estimate</button></div>
+   </div>
+   <div class="field"><label for="usd-rate">USD price per 1,000 xats</label><input id="usd-rate" type="number" inputmode="decimal" min="0.01" step="any" value="6.25"></div>
+   <p id="conv-error" class="error" role="alert"></p>
+   <details class="details"><summary>Reference packs</summary>
+    <p class="hint">These reference bundles are estimates, not live prices. Check the official xat store before buying. Bundled days are not included in the USD calculation.</p>
+    <div class="table-wrap"><table><thead><tr><th>USD</th><th>xats</th><th>Included days</th></tr></thead><tbody>
+    <tr><td>$50</td><td>8,000</td><td>480</td></tr>
+    <tr><td>$100</td><td>16,500</td><td>990</td></tr>
+    <tr><td>$200</td><td>33,000</td><td>1,980</td></tr>
+    </tbody></table></div>
+    <div class="button-row"><button class="btn secondary small" type="button" data-pack="6.25">Use $50 pack rate</button><button class="btn secondary small" type="button" data-pack="6.0606">Use $100 pack rate</button></div>
+   </details>
+   <p class="hint">Estimates only. xat's store converts at 13.5 xats per day and requires the appropriate conversion power. <a href="https://xat.com/store" target="_blank" rel="noopener noreferrer">View xat store</a></p>
+  </section>
+
+  <section class="card tool-card" aria-labelledby="embed-title">
+   <div class="tool-heading"><span class="tool-icon">&lt;/&gt;</span><div><h2 id="embed-title">Embed Code Generator</h2><p>Put an official xat chat on your website.</p></div></div>
+   <div class="two-fields">
+    <div class="field"><label for="gen-name">Group Name</label><input id="gen-name" type="text" value="Lobby" placeholder="e.g. MyRoom" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+    <div class="field"><label for="gen-id">Chat ID <span>(optional)</span></label><input id="gen-id" type="text" inputmode="numeric" value="1" placeholder="e.g. 1" autocomplete="off"></div>
+   </div>
+   <fieldset class="presets"><legend>Chat size</legend>
+    <label class="preset"><input type="radio" name="preset" value="mobile" checked><span><strong>Mobile Full</strong><small>100% width</small></span></label>
+    <label class="preset"><input type="radio" name="preset" value="standard"><span><strong>Standard</strong><small>728 × 486</small></span></label>
+    <label class="preset"><input type="radio" name="preset" value="compact"><span><strong>Compact</strong><small>540 × 405</small></span></label>
+   </fieldset>
+   <div class="field"><label for="gen-output">Official HTML embed code</label><textarea id="gen-output" class="code" rows="6" readonly spellcheck="false"></textarea></div>
+   <p id="gen-error" class="error" role="alert"></p>
+   <div class="button-row"><button id="copy-embed" class="btn primary" type="button">Copy Embed Code</button><button id="test-embed" class="btn secondary" type="button">Test in Chat Tab</button></div>
+  </section>
+  </div>
+
+  <section class="section" aria-labelledby="community-title">
+   <div class="section-heading"><h2 id="community-title">Community &amp; Resources</h2></div>
+   <a class="dual-card" href="https://charlesanthonyleone.github.io/dualsticker/" target="_blank" rel="noopener noreferrer">
+    <div class="sticker-art" aria-hidden="true"><span></span><span></span></div>
+    <div><span class="tag gold">Featured companion</span><h3>DualSticker Maker</h3><p>Create seamless dual stickers to share with your xat community.</p><span class="link-label">Make Dual Stickers <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div>
+   </a>
+   <div class="resource-grid">
+    <a class="resource" href="https://xat.com/login" target="_blank" rel="noopener noreferrer"><div><h3>xat.com Login</h3><p>Sign in securely on xat</p></div><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+    <a class="resource" href="https://xat.wiki/" target="_blank" rel="noopener noreferrer"><div><h3>xat Wiki</h3><p>Guides and documentation</p></div><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+    <a class="resource" href="https://forum.xat.com/" target="_blank" rel="noopener noreferrer"><div><h3>xat Forum</h3><p>Community news and support</p></div><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+    <a class="resource" href="https://xat.wiki/Powers" target="_blank" rel="noopener noreferrer"><div><h3>xat Powers</h3><p>Explore powers and abilities</p></div><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+   </div>
+  </section>
+  <footer class="footer"><img src="./icons/icon-192.png" width="32" height="32" alt=""><p>XatPocket is an independent community companion for xat.com. Not affiliated with or endorsed by xat.com. All logins happen directly on xat.com.</p></footer>
+ </div>
+</section>
+
+<section id="view-guide" class="view" aria-labelledby="guide-title" hidden>
+ <div class="page">
+  <div class="page-heading"><div><p class="eyebrow">Get settled in</p><h1 id="guide-title">Your Guide</h1><p class="lead">Install the app and chat with confidence.</p></div></div>
+
+  <section class="section first" aria-labelledby="guide-install">
+   <div class="section-heading"><h2 id="guide-install">Add to Home Screen</h2></div>
+   <div class="guide-grid">
+    <article class="card"><h3 class="guide-platform">iPhone — Safari</h3><ol class="steps">
+     <li><span class="step-num">1</span><div><strong>Open in Safari</strong><p>Open this XatPocket page in Safari.</p></div></li>
+     <li><span class="step-num">2</span><div><strong>Tap Share <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg></strong><p>Tap the Share button in Safari's toolbar.</p></div></li>
+     <li><span class="step-num">3</span><div><strong>Add to Home Screen</strong><p>Choose Add to Home Screen, keep Open as Web App enabled if shown, then tap Add.</p></div></li>
+    </ol></article>
+    <article class="card"><h3 class="guide-platform">Android — Chrome</h3><ol class="steps">
+     <li><span class="step-num">1</span><div><strong>Open in Chrome</strong><p>Open this XatPocket page in Chrome.</p></div></li>
+     <li><span class="step-num">2</span><div><strong>Open the menu</strong><p>Tap the three-dot menu in the top-right corner.</p></div></li>
+     <li><span class="step-num">3</span><div><strong>Install the app</strong><p>Choose Add to Home screen or Install app, then confirm.</p></div></li>
+    </ol><button class="btn primary guide-install" type="button" hidden>Install XatPocket</button></article>
+   </div>
+  </section>
+
+  <section class="section" aria-labelledby="guide-login">
+   <div class="section-heading"><h2 id="guide-login">How Login Works Safely</h2></div>
+   <div class="card prose">
+    <p class="notice"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>XatPocket is an independent community companion for xat.com. Not affiliated with or endorsed by xat.com. All logins happen directly on xat.com.</span></p>
+    <h3>Your password stays with xat</h3>
+    <p>XatPocket never asks for your xat username or password. Sign in only on xat.com. XatPocket displays xat's official embedded chat and cannot read the contents of that separate website.</p>
+    <h3>Allow xat's cookie access</h3>
+    <p>An embedded chat may show xat's own prompt asking to use your existing login cookies. If you want to use your account in the embed, choose <strong>Allow</strong> on that prompt. This permission is between your browser and xat; XatPocket does not receive your cookies.</p>
+    <h3>When to open xat directly</h3>
+    <p>iPhone and other browsers can block cookies in embedded pages, even after you allow access. If you appear as a guest, or need moderation, trading, or account settings, tap <strong>Open Direct on xat.com</strong>. On iPhone, a Home Screen app may keep a separate session from Safari, so you may need to sign in again inside xat.</p>
+    <a class="btn primary" href="https://xat.com/login" target="_blank" rel="noopener noreferrer">Sign in on xat.com <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+   </div>
+  </section>
+
+  <section class="section" aria-labelledby="guide-rooms">
+   <div class="section-heading"><h2 id="guide-rooms">Adding Your Chats</h2></div>
+   <div class="card prose">
+    <p>Enter a group name, such as <strong>Lobby</strong>, or paste a full xat room link. For the most reliable embed, open your chat on xat.com, choose <strong>Group → Embed</strong>, and paste the official embed code into Smart Paste. It fills in both the group name and chat ID.</p>
+    <p>Rooms are saved separately on each device and browser. Use <strong>Export Backup</strong> and <strong>Import Backup</strong> to move them, including between Safari and your installed Home Screen app.</p>
+   </div>
+  </section>
+
+  <section class="section" aria-labelledby="guide-privacy">
+   <div class="section-heading"><h2 id="guide-privacy">Terms &amp; Privacy</h2></div>
+   <div class="card prose">
+    <h3>Private by design</h3>
+    <p>XatPocket runs entirely in your browser. Your rooms and preferences are stored only in this browser's local storage. There is zero tracking, zero analytics, and no XatPocket server storing your rooms. A service worker caches the app's own files so it can open offline.</p>
+    <h3>External services</h3>
+    <p>When you open a chat, your browser connects directly to xat.com, which applies its own privacy policy and may use cookies. GitHub Pages hosts this app and processes standard web requests. DualSticker and other linked sites have their own privacy practices.</p>
+    <h3>Using xat responsibly</h3>
+    <p>Follow xat.com's terms and the rules of each chat. XatPocket uses unmodified official embeds and does not automate messages or collect chat content. Converter results are estimates. XatPocket is provided as is and is independent of xat.com.</p>
+    <div class="button-row"><a class="btn secondary" href="https://xat.com/terms" target="_blank" rel="noopener noreferrer">xat Terms <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a><a class="btn secondary" href="https://xat.com/privacy" target="_blank" rel="noopener noreferrer">xat Privacy <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></div>
+    <div class="manage-bottom"><span>Remove all rooms and preferences from this browser.</span><button id="clear-data" class="btn danger" type="button">Clear Local Data</button></div>
+   </div>
+  </section>
+  <footer class="footer"><img src="./icons/icon-192.png" width="32" height="32" alt=""><p>XatPocket is an independent community companion for xat.com. Not affiliated with or endorsed by xat.com. All logins happen directly on xat.com.</p></footer>
+ </div>
+</section>
+</main>
+
+<nav class="tabbar" aria-label="Main navigation">
+ <button type="button" data-tab="rooms" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Rooms</span></button>
+ <button type="button" data-tab="chat"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg><span>Chat</span></button>
+ <button type="button" data-tab="tools"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Tools</span></button>
+ <button type="button" data-tab="guide"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M9 7h7M9 11h5"/></svg><span>Guide</span></button>
+</nav>
+</div>
+
+<dialog id="room-dialog" aria-labelledby="room-dialog-title">
+ <form id="room-form" novalidate>
+  <div class="dialog-head"><h2 id="room-dialog-title">Add Room</h2><button class="icon-btn" type="button" data-close="room-dialog" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="dialog-body">
+   <div class="field smart"><label for="smart-paste">Smart Paste</label><textarea id="smart-paste" rows="3" placeholder="Paste a xat.com room link or official embed code" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea><p id="smart-status" class="hint" aria-live="polite">We'll fill in the group name and chat ID automatically.</p></div>
+   <div class="divider"><span>Room details</span></div>
+   <div class="field"><label for="room-name">Group Name</label><input id="room-name" type="text" placeholder="e.g. Lobby" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300"><p class="hint">Enter a group name, a chat ID, or both.</p></div>
+   <div class="field"><label for="room-id">Chat ID <span>(optional)</span></label><input id="room-id" type="text" inputmode="numeric" placeholder="e.g. 123456" autocomplete="off" maxlength="20"></div>
+   <div class="two-fields">
+    <div class="field"><label for="room-label">Custom Label <span>(optional)</span></label><input id="room-label" type="text" placeholder="My hangout" maxlength="60" autocomplete="off"></div>
+    <div class="field"><label for="room-category">Category</label><select id="room-category"><option>My Room</option><option>Favorite</option><option>Trade</option><option>Community</option></select></div>
+   </div>
+   <label class="check"><input id="room-pinned" type="checkbox" checked><span>Pin to top and quick switcher</span></label>
+   <p id="room-error" class="error" role="alert"></p>
+  </div>
+  <div class="dialog-foot"><button class="btn secondary" type="button" data-close="room-dialog">Cancel</button><button class="btn primary" type="submit" id="save-room">Save Room</button></div>
+ </form>
+</dialog>
+
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+ <div class="dialog-head"><h2 id="backup-title">Export Backup</h2><button class="icon-btn" type="button" data-close="backup-dialog" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <div class="dialog-body">
+  <p id="backup-description" class="hint"></p>
+  <div class="field"><label for="backup-text">Backup code (JSON)</label><textarea id="backup-text" class="code" rows="10" spellcheck="false" autocomplete="off"></textarea></div>
+  <div id="import-options" class="field" hidden><label for="import-mode">Import method</label><select id="import-mode"><option value="merge">Merge with my saved rooms</option><option value="replace">Replace all my saved rooms</option></select></div>
+  <p id="backup-error" class="error" role="alert"></p>
+ </div>
+ <div class="dialog-foot"><button class="btn secondary" type="button" data-close="backup-dialog">Close</button><button id="backup-action" class="btn primary" type="button">Copy Backup</button></div>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+ <div class="dialog-head"><h2 id="confirm-title">Are you sure?</h2></div>
+ <div class="dialog-body"><p id="confirm-text"></p></div>
+ <div class="dialog-foot"><button class="btn secondary" id="confirm-cancel" type="button">Cancel</button><button class="btn danger" id="confirm-ok" type="button">Confirm</button></div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="noscript">XatPocket needs JavaScript to save rooms and open chats. You can still visit <a href="https://xat.com/">xat.com</a>.</p></noscript>
+</body>
+</html>
